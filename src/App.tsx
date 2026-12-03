@@ -6,6 +6,7 @@ import { Toast } from './components/Toast'
 import { HomePage } from './pages/HomePage'
 import { TestFirebasePage } from './pages/TestFirebase'
 import { ProductosFirebasePage } from './pages/ProductosFirebase'
+import { AdminProductosPage } from './admin/AdminProductosPage'
 
 function BootScreen() {
   const [phase, setPhase] = useState<'loader' | 'skeleton' | 'ready'>('loader')
@@ -45,6 +46,10 @@ export default function App() {
 
   if (window.location.pathname === '/productos-firebase') {
     return <ProductosFirebasePage />
+  }
+
+  if (window.location.pathname === '/admin-productos') {
+    return <AdminProductosPage />
   }
 
   return (
