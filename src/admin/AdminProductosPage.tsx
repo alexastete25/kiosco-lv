@@ -5,6 +5,7 @@ import type { ProductoAdmin, ProductoData } from './productoModel'
 import { actualizarProducto, crearProducto, eliminarProducto, listarProductos } from './productosService'
 import { ProductoForm } from './ProductoForm'
 import { ProductoPreview } from './ProductoPreview'
+import { esImagenSubida, formatearTamano, tamanoDataUrl } from './subirImagen'
 
 type Modo = { tipo: 'lista' } | { tipo: 'nuevo' } | { tipo: 'editar'; producto: ProductoAdmin }
 
@@ -20,6 +21,9 @@ function valorVisible(producto: ProductoAdmin, campo: keyof ProductoData): strin
   if (producto.faltantes.includes(campo)) return '—'
   const valor = producto[campo]
   if (campo === 'precio') return formatPrice(valor as number)
+  if (campo === 'imagen' && esImagenSubida(producto.imagen)) {
+    return `imagen subida (${formatearTamano(tamanoDataUrl(producto.imagen))})`
+  }
   if (typeof valor === 'boolean') return valor ? 'sí' : 'no'
   if (valor === '') return '(vacío)'
   return String(valor)

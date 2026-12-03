@@ -4,6 +4,8 @@ import { COLORES, ETIQUETAS, validarProducto } from './productoModel'
 import type { ColorProducto, ErroresForm, Etiqueta, ProductoData } from './productoModel'
 import { ProductoPreview } from './ProductoPreview'
 import { SelectorImagen } from './SelectorImagen'
+import { BotonSubirImagen } from './BotonSubirImagen'
+import { esImagenSubida, formatearTamano, tamanoDataUrl } from './subirImagen'
 
 interface ProductoFormProps {
   titulo: string
@@ -134,16 +136,42 @@ export function ProductoForm({ titulo, inicial, onGuardar, onCancelar }: Product
                   AUTOMÁTICA
                 </span>
               )}
-              <input
-                className={inputClass}
-                value={form.imagen}
-                onChange={(e) => {
-                  set('imagen', e.target.value)
-                  setImagenManual(e.target.value.trim() !== '')
-                }}
-                placeholder="Se completa sola según el nombre, o pegá una URL / ruta"
-              />
+              {esImagenSubida(form.imagen) ? (
+                <div className={`${inputClass} flex items-center justify-between gap-2`}>
+                  <span className="font-normal">
+                    ✅ Imagen subida desde tu equipo ({formatearTamano(tamanoDataUrl(form.imagen))})
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      set('imagen', '')
+                      setImagenManual(false)
+                    }}
+                    className="text-xs font-bold text-rose-600 hover:underline"
+                  >
+                    Quitar
+                  </button>
+                </div>
+              ) : (
+                <input
+                  className={inputClass}
+                  value={form.imagen}
+                  onChange={(e) => {
+                    set('imagen', e.target.value)
+                    setImagenManual(e.target.value.trim() !== '')
+                  }}
+                  placeholder="Se completa sola según el nombre, o pegá una URL / ruta"
+                />
+              )}
             </label>
+            <div className="mt-2">
+              <BotonSubirImagen
+                onSubida={(dataUrl) => {
+                  set('imagen', dataUrl)
+                  setImagenManual(true)
+                }}
+              />
+            </div>
             <SelectorImagen
               nombre={form.nombre}
               imagenActual={form.imagen}
