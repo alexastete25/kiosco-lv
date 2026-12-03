@@ -4,6 +4,8 @@ import { Loader } from './components/Loader'
 import { BannerSkeleton, CategorySkeleton, ProductSkeleton } from './components/Skeleton'
 import { Toast } from './components/Toast'
 import { HomePage } from './pages/HomePage'
+import { TestFirebasePage } from './pages/TestFirebase'
+import { ProductosFirebasePage } from './pages/ProductosFirebase'
 
 function BootScreen() {
   const [phase, setPhase] = useState<'loader' | 'skeleton' | 'ready'>('loader')
@@ -37,6 +39,14 @@ function BootScreen() {
 }
 
 export default function App() {
+  if (window.location.pathname === '/test-firebase') {
+    return <TestFirebasePage />
+  }
+
+  if (window.location.pathname === '/productos-firebase') {
+    return <ProductosFirebasePage />
+  }
+
   return (
     <AppProvider>
       <BootScreen />
