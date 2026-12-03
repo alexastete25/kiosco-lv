@@ -37,11 +37,11 @@ export function useCart() {
     })
   }, [])
 
-  const removeItem = useCallback((productId: number) => {
+  const removeItem = useCallback((productId: Product['id']) => {
     setItems((current) => current.filter((item) => item.product.id !== productId))
   }, [])
 
-  const setQuantity = useCallback((productId: number, quantity: number) => {
+  const setQuantity = useCallback((productId: Product['id'], quantity: number) => {
     setItems((current) => {
       if (quantity <= 0) {
         return current.filter((item) => item.product.id !== productId)

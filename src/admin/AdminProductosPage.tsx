@@ -10,8 +10,9 @@ import { esImagenSubida, formatearTamano, tamanoDataUrl } from './subirImagen'
 type Modo = { tipo: 'lista' } | { tipo: 'nuevo' } | { tipo: 'editar'; producto: ProductoAdmin }
 
 function aData(producto: ProductoAdmin): ProductoData {
-  const { nombre, nombreCorto, descripcion, precio, imagen, etiqueta, color, activo, orden } = producto
-  return { nombre, nombreCorto, descripcion, precio, imagen, etiqueta, color, activo, orden }
+  const { nombre, nombreCorto, descripcion, precio, imagen, etiqueta, color, activo, orden, categoria, masVendido } =
+    producto
+  return { nombre, nombreCorto, descripcion, precio, imagen, etiqueta, color, activo, orden, categoria, masVendido }
 }
 
 function valorVisible(producto: ProductoAdmin, campo: keyof ProductoData): string {

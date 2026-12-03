@@ -6,6 +6,9 @@ import { ProductoPreview } from './ProductoPreview'
 import { SelectorImagen } from './SelectorImagen'
 import { BotonSubirImagen } from './BotonSubirImagen'
 import { esImagenSubida, formatearTamano, tamanoDataUrl } from './subirImagen'
+import categoriasCatalogo from '../data/categories.json'
+
+const CATEGORIAS = categoriasCatalogo.map((categoria) => categoria.name)
 
 interface ProductoFormProps {
   titulo: string
@@ -237,6 +240,37 @@ export function ProductoForm({ titulo, inicial, onGuardar, onCancelar }: Product
               onChange={(e) => set('activo', e.target.checked)}
             />
             Activo (visible en el catálogo)
+          </label>
+
+          <label className="block text-sm font-semibold text-slate-700 dark:text-slate-200">
+            Categoría *
+            <select
+              className={inputClass}
+              value={form.categoria}
+              onChange={(e) => set('categoria', e.target.value)}
+            >
+              <option value="">(elegí una)</option>
+              {/* Si el producto tiene una categoría que ya no existe, se conserva como opción. */}
+              {form.categoria && !CATEGORIAS.includes(form.categoria) && (
+                <option value={form.categoria}>{form.categoria} (no está en la lista)</option>
+              )}
+              {CATEGORIAS.map((categoria) => (
+                <option key={categoria} value={categoria}>
+                  {categoria}
+                </option>
+              ))}
+            </select>
+            <CampoError mensaje={errores.categoria} />
+          </label>
+
+          <label className="flex items-center gap-2 self-end pb-2 text-sm font-semibold text-slate-700 dark:text-slate-200">
+            <input
+              type="checkbox"
+              className="h-4 w-4"
+              checked={form.masVendido}
+              onChange={(e) => set('masVendido', e.target.checked)}
+            />
+            Más vendido (sección “Más vendidos”)
           </label>
         </div>
 

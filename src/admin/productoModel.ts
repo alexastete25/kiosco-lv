@@ -15,6 +15,10 @@ export interface ProductoData {
   color: ColorProducto
   activo: boolean
   orden: number
+  /** Nombre de una categoría de src/data/categories.json (para filtrar en el catálogo). */
+  categoria: string
+  /** Aparece en la sección "Más vendidos" del catálogo. */
+  masVendido: boolean
 }
 
 /** Producto leído desde Firestore, ya normalizado para mostrarlo sin errores. */
@@ -36,6 +40,8 @@ export const PRODUCTO_VACIO: ProductoData = {
   color: 'otro',
   activo: true,
   orden: 0,
+  categoria: '',
+  masVendido: false,
 }
 
 export const CAMPOS: (keyof ProductoData)[] = [
@@ -48,6 +54,8 @@ export const CAMPOS: (keyof ProductoData)[] = [
   'color',
   'activo',
   'orden',
+  'categoria',
+  'masVendido',
 ]
 
 function esNumero(value: unknown): value is number {
@@ -59,7 +67,7 @@ export function normalizarProducto(id: string, data: Record<string, unknown>): P
   const faltantes: (keyof ProductoData)[] = []
   const valoresInvalidos: ProductoAdmin['valoresInvalidos'] = {}
 
-  function texto(campo: 'nombre' | 'nombreCorto' | 'descripcion' | 'imagen'): string {
+  function texto(campo: 'nombre' | 'nombreCorto' | 'descripcion' | 'imagen' | 'categoria'): string {
     const value = data[campo]
     if (typeof value === 'string' && value.trim() !== '') return value
     faltantes.push(campo)
@@ -119,6 +127,9 @@ export function normalizarProducto(id: string, data: Record<string, unknown>): P
     color,
     activo,
     orden: numero('orden'),
+    categoria: texto('categoria'),
+    // Opcional: si no existe se toma como "no" sin marcar el producto como incompleto.
+    masVendido: data.masVendido === true,
     faltantes: CAMPOS.filter((campo) => faltantes.includes(campo)),
     valoresInvalidos,
   }
@@ -140,6 +151,7 @@ export type ErroresForm = Partial<Record<keyof ProductoData, string>>
 export function validarProducto(producto: ProductoData): ErroresForm {
   const errores: ErroresForm = {}
   if (producto.nombre.trim() === '') errores.nombre = 'El nombre es obligatorio.'
+  if (producto.categoria.trim() === '') errores.categoria = 'Elegí una categoría para que aparezca en el filtro del catálogo.'
   if (!esNumero(producto.precio) || producto.precio < 0) {
     errores.precio = 'El precio debe ser un número mayor o igual a 0.'
   }
@@ -155,6 +167,7 @@ export function limpiarProducto(producto: ProductoData): ProductoData {
     ...producto,
     nombre: producto.nombre.trim(),
     nombreCorto: producto.nombreCorto.trim(),
+    categoria: producto.categoria.trim(),
     descripcion: producto.descripcion.trim(),
     imagen: producto.imagen.trim(),
   }

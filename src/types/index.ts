@@ -1,7 +1,7 @@
 export type ProductBadge = 'OFERTA' | 'NUEVO' | 'DESTACADO'
 
 export interface Product {
-  id: number
+  id: number | string
   name: string
   description: string
   price: number
@@ -20,7 +20,7 @@ export interface Category {
 }
 
 export interface StoreBanner {
-  id: number
+  id: number | string
   title: string
   subtitle: string
   badge: string

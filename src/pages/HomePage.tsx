@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
-import { categories, products } from '../data/catalog'
+import { categories } from '../data/catalog'
 import { useStore } from '../hooks/useStore'
+import { useProductosFirestore } from '../hooks/useProductosFirestore'
+import { ProductSkeleton } from '../components/Skeleton'
 import { Banner } from '../components/Banner'
 import { CartDrawer } from '../components/CartDrawer'
 import { CategoryScroller } from '../components/CategoryScroller'
@@ -16,7 +18,9 @@ export function HomePage() {
   const [category, setCategory] = useState<string | null>(null)
   const [cartOpen, setCartOpen] = useState(false)
 
-  const available = useMemo(() => products.filter((product) => product.available !== false), [])
+  const { productos: products, cargando, error } = useProductosFirestore()
+
+  const available = useMemo(() => products.filter((product) => product.available !== false), [products])
 
   const query = search.trim().toLowerCase()
 
@@ -40,6 +44,7 @@ export function HomePage() {
   const bestSellers = available.filter((product) => product.bestSeller)
 
   const browsing = !query && !category
+  const listo = !cargando && !error
 
   return (
     <div className="min-h-dvh pb-24">
@@ -58,14 +63,28 @@ export function HomePage() {
           <CategoryScroller categories={categories} selected={category} onSelect={setCategory} />
         </section>
 
-        {query && (
+        {cargando && (
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            {Array.from({ length: 8 }).map((_, index) => (
+              <ProductSkeleton key={index} />
+            ))}
+          </div>
+        )}
+
+        {error && (
+          <p className="rounded-2xl bg-rose-50 p-4 text-center text-sm font-semibold text-rose-700 dark:bg-rose-950 dark:text-rose-300">
+            No pudimos cargar los productos. Revisá tu conexión y volvé a intentar en unos segundos.
+          </p>
+        )}
+
+        {listo && query && (
           <section>
             <h2 className="mb-4 text-xl font-black tracking-tight">Resultados para “{search.trim()}”</h2>
             <ProductGrid products={catalog} emptyText="No encontramos productos con esa búsqueda." />
           </section>
         )}
 
-        {!query && browsing && (
+        {listo && !query && browsing && (
           <>
             <ProductSection title="Destacados" subtitle="Lo más pedido de la semana" products={featured} />
             <ProductSection title="Ofertas" subtitle="Precios especiales por tiempo limitado" products={offers} />
@@ -73,7 +92,7 @@ export function HomePage() {
           </>
         )}
 
-        {!query && (
+        {listo && !query && (
           <section id="catalogo" className="scroll-mt-28">
             <h2 className="mb-1 text-xl font-black tracking-tight">
               {category ? category : 'Catálogo completo'}
