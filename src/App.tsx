@@ -4,8 +4,6 @@ import { Loader } from './components/Loader'
 import { BannerSkeleton, CategorySkeleton, ProductSkeleton } from './components/Skeleton'
 import { Toast } from './components/Toast'
 import { HomePage } from './pages/HomePage'
-import { TestFirebasePage } from './pages/TestFirebase'
-import { ProductosFirebasePage } from './pages/ProductosFirebase'
 import { AdminProductosPage } from './admin/AdminProductosPage'
 
 function BootScreen() {
@@ -40,14 +38,6 @@ function BootScreen() {
 }
 
 export default function App() {
-  if (window.location.pathname === '/test-firebase') {
-    return <TestFirebasePage />
-  }
-
-  if (window.location.pathname === '/productos-firebase') {
-    return <ProductosFirebasePage />
-  }
-
   if (window.location.pathname === '/admin-productos') {
     return <AdminProductosPage />
   }
