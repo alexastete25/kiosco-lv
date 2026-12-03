@@ -1,0 +1,25 @@
+rules_version = '2';
+
+// Reglas de Firestore para kiosco-lv.
+// - Todos pueden LEER los productos (el catálogo público los necesita).
+// - Solo el administrador (por UID) puede crear, editar o borrar.
+// - Todo lo demás queda cerrado.
+// Pegar en Firebase Console → Firestore Database → Reglas → Publicar.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function esAdmin() {
+      return request.auth != null
+        && request.auth.uid == 'pd8YVl734yP4gZZE9YyGzGLZgWt2';
+    }
+
+    match /productos/{productoId} {
+      allow read: if true;
+      allow write: if esAdmin();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

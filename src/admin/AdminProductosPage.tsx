@@ -6,6 +6,9 @@ import { actualizarProducto, crearProducto, eliminarProducto, listarProductos } 
 import { ProductoForm } from './ProductoForm'
 import { ProductoPreview } from './ProductoPreview'
 import { esImagenSubida, formatearTamano, tamanoDataUrl } from './subirImagen'
+import type { User } from 'firebase/auth'
+import { cerrarSesion, escucharSesion } from './auth'
+import { LoginAdmin } from './LoginAdmin'
 
 type Modo = { tipo: 'lista' } | { tipo: 'nuevo' } | { tipo: 'editar'; producto: ProductoAdmin }
 
@@ -30,7 +33,20 @@ function valorVisible(producto: ProductoAdmin, campo: keyof ProductoData): strin
   return String(valor)
 }
 
+/** Punto de entrada de /admin-productos: pide iniciar sesión antes de mostrar el panel. */
 export function AdminProductosPage() {
+  const [usuario, setUsuario] = useState<User | null | undefined>(undefined)
+
+  useEffect(() => escucharSesion(setUsuario), [])
+
+  if (usuario === undefined) {
+    return <p className="mx-auto max-w-6xl px-4 py-10 text-slate-500">Verificando sesión...</p>
+  }
+  if (usuario === null) return <LoginAdmin />
+  return <PanelProductos email={usuario.email ?? ''} />
+}
+
+function PanelProductos({ email }: { email: string }) {
   const [productos, setProductos] = useState<ProductoAdmin[]>([])
   const [estado, setEstado] = useState<'cargando' | 'ok' | 'error'>('cargando')
   const [errorCarga, setErrorCarga] = useState('')
@@ -101,6 +117,16 @@ export function AdminProductosPage() {
 
   return (
     <main className="mx-auto min-h-dvh max-w-6xl px-4 py-8">
+      <div className="mb-4 flex flex-wrap items-center justify-end gap-3 text-xs text-slate-500 dark:text-slate-400">
+        <span>Sesión: {email}</span>
+        <button
+          type="button"
+          onClick={() => void cerrarSesion()}
+          className="rounded-xl border border-slate-300 px-3 py-1 font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+        >
+          Cerrar sesión
+        </button>
+      </div>
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm font-semibold uppercase tracking-wide text-slate-400">Panel administrativo</p>
